@@ -1,0 +1,51 @@
+name: summit
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: backend
+    depends_on:
+      - db
+    environment:
+      - CORS_ORIGINS=http://localhost:5173
+      - DATABASE_URL=postgresql://maths:maths@db:5432/maths_db
+      - SECRET_KEY=local-dev-secret-key-change-in-production
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+    volumes:
+      - ./backend:/backend
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/frontend
+      - /frontend/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    environment:
+      - POSTGRES_USER=maths
+      - POSTGRES_PASSWORD=maths
+      - POSTGRES_DB=maths_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data 
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
