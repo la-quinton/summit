@@ -3,8 +3,8 @@ from sqlmodel import select
 
 from app.auth import create_access_token, hash_password, verify_password
 from app.db_models import UserModel
-from app.models.requests.auth import LoginRequest, RegisterRequest
-from app.models.responses.auth import TokenResponse
+from app.models.requests import LoginRequest, RegisterRequest
+from app.models.responses import TokenResponse
 
 
 def register_user(db: DbSession, request: RegisterRequest) -> TokenResponse:

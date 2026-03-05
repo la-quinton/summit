@@ -4,7 +4,7 @@ from sqlmodel import Session as DbSession
 from sqlmodel import select
 
 from app.db_models import ProblemModel, SessionModel
-from app.models.responses.stats import SessionHistoryPoint, StatsResponse, TechniqueBreakdown
+from app.models.responses import SessionHistoryPoint, StatsResponse, TechniqueBreakdown
 
 
 def get_stats(db: DbSession, user_id: UUID) -> StatsResponse:

@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session as DbSession
 
 from app.database import get_db
-from app.models.requests.auth import LoginRequest, RegisterRequest
-from app.models.responses.auth import TokenResponse
+from app.models.requests import LoginRequest, RegisterRequest
+from app.models.responses import TokenResponse
 from app.services.auth import login_user, register_user
 
 auth_router = APIRouter(prefix="/api/v1/auth", tags=["auth"])

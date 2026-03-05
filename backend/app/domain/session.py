@@ -1,8 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
-from app.models.responses.problem import Problem
-from app.models.responses.session import SessionResponse
+from app.models.responses import Problem, SessionResponse
 from app.techniques.base import BaseTechnique
 
 

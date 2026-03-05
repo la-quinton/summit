@@ -8,11 +8,8 @@ from app.auth import get_current_user, get_optional_user
 from app.controllers.sessions import create_session_controller, get_next_problem_controller
 from app.database import get_db
 from app.db_models import UserModel
-from app.models.requests.answer import AnswerSubmitRequest
-from app.models.requests.session import SessionCreateRequest
-from app.models.responses.answer import AnswerSubmitResponse
-from app.models.responses.problem import Problem
-from app.models.responses.session import SessionResponse
+from app.models.requests import AnswerSubmitRequest, SessionCreateRequest
+from app.models.responses import AnswerSubmitResponse, Problem, SessionResponse
 from app.services.sessions import get_session_by_id, submit_answer
 
 sessions_router = APIRouter(prefix="/api/v1/sessions", tags=["sessions"])

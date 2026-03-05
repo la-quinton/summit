@@ -4,7 +4,7 @@ from sqlmodel import Session as DbSession
 from app.auth import get_current_user
 from app.database import get_db
 from app.db_models import UserModel
-from app.models.responses.stats import StatsResponse
+from app.models.responses import StatsResponse
 from app.services.stats import get_stats
 
 stats_router = APIRouter(prefix="/api/v1/stats", tags=["stats"])

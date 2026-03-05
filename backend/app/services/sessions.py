@@ -8,9 +8,7 @@ from sqlmodel import select
 
 from app.db_models import ProblemModel, SessionModel
 from app.domain.session import Session
-from app.models.responses.answer import AnswerSubmitResponse
-from app.models.responses.problem import Problem
-from app.models.responses.session import SessionResponse
+from app.models.responses import AnswerSubmitResponse, Problem, SessionResponse
 from app.techniques import techniques_registry
 
 
