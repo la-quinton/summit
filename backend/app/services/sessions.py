@@ -31,11 +31,20 @@ def create_session(
         score=0,
         user_id=user_id,
     )
+    
     db.add(db_session)
     db.commit()
     db.refresh(db_session)
 
-    return domain_session.to_response()
+    return SessionResponse(
+        id=db_session.id,
+        start_time=db_session.start_time,
+        end_time=db_session.end_time,
+        duration=db_session.duration,
+        techniques=db_session.techniques,
+        problems=[],
+        score=db_session.score,
+    )
 
 
 def get_next_problem(db: DbSession, session_id: UUID) -> Problem:
