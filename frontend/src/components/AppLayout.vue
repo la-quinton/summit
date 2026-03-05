@@ -17,7 +17,7 @@
             class="text-xs tracking-wider uppercase transition-colors duration-150"
             style="font-family: 'DM Mono', monospace; text-decoration: none"
             :style="{
-              color: $route.name === 'Stats' ? 'var(--accent)' : 'var(--text-muted)'
+              color: $route.name === 'Stats' ? 'var(--accent)' : 'var(--text-muted)',
             }"
           >
             Stats
@@ -34,9 +34,9 @@
 </template>
 
 <script setup>
-import { useAuthStore } from "@/stores/authStore";
-import { useRoute } from "vue-router";
+import { useAuthStore } from '@/stores/authStore'
+import { useRoute } from 'vue-router'
 
-const authStore = useAuthStore();
-const $route = useRoute();
+const authStore = useAuthStore()
+const $route = useRoute()
 </script>

@@ -1,4 +1,5 @@
 from pydantic import BaseModel, field_validator
+
 from app.techniques import techniques_registry
 
 

@@ -1,11 +1,11 @@
 <style scoped>
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-input[type="number"] {
+input[type='number'] {
   appearance: textfield;
   -moz-appearance: textfield;
 }
@@ -121,65 +121,66 @@ input::-webkit-inner-spin-button {
 </template>
 
 <script setup>
-import { computed, ref, onMounted, watch } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { useSessionStore } from "../stores/sessionStore";
+import { computed, ref, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useSessionStore } from '../stores/sessionStore'
 
-import AppLayout from "../components/AppLayout.vue";
+import AppLayout from '../components/AppLayout.vue'
 
-const store = useSessionStore();
-const router = useRouter();
-const route = useRoute();
+const store = useSessionStore()
+const router = useRouter()
 
-const userAnswer = ref("");
+const userAnswer = ref('')
 
 const formattedTime = computed(() => {
-  const minutes = Math.floor(store.timeLeft / 60).toString().padStart(2, "0");
-  const seconds = (store.timeLeft % 60).toString().padStart(2, "0");
-  return `${minutes}:${seconds}`;
-});
+  const minutes = Math.floor(store.timeLeft / 60)
+    .toString()
+    .padStart(2, '0')
+  const seconds = (store.timeLeft % 60).toString().padStart(2, '0')
+  return `${minutes}:${seconds}`
+})
 
 watch(
   () => store.status,
   (newStatus) => {
-    if (newStatus === "complete") {
-      router.push({ name: "Results", params: { id: store.session.id } });
+    if (newStatus === 'complete') {
+      router.push({ name: 'Results', params: { id: store.session.id } })
     }
-  }
-);
+  },
+)
 
 onMounted(async () => {
-  if (store.status === "idle") {
+  if (store.status === 'idle') {
     if (!store.pendingConfig) {
-      router.push({ name: 'Home' });
-      return;
+      router.push({ name: 'Home' })
+      return
     }
-    await store.startSession(store.pendingConfig, true);
+    await store.startSession(store.pendingConfig, true)
   }
-});
+})
 
 async function handleSubmit() {
-  if (userAnswer.value === "") return;
-  await store.submitAnswer(Number(userAnswer.value));
-  userAnswer.value = "";
+  if (userAnswer.value === '') return
+  await store.submitAnswer(Number(userAnswer.value))
+  userAnswer.value = ''
 }
 
 function goToResults() {
-  router.push({ name: 'Results', params: { id: store.session.id } });
+  router.push({ name: 'Results', params: { id: store.session.id } })
 }
 
 function restart() {
   if (!store.pendingConfig) {
-    router.push({ name: 'Home' });
-    return;
+    router.push({ name: 'Home' })
+    return
   }
-  store.startSession(store.pendingConfig, true);
+  store.startSession(store.pendingConfig, true)
 }
 
 function onKeyDown(e) {
-  const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'];
-  if (allowed.includes(e.key)) return;
-  if (e.key === '-' && e.target.selectionStart === 0) return;
-  if (!/^\d$/.test(e.key)) e.preventDefault();
+  const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter']
+  if (allowed.includes(e.key)) return
+  if (e.key === '-' && e.target.selectionStart === 0) return
+  if (!/^\d$/.test(e.key)) e.preventDefault()
 }
 </script>

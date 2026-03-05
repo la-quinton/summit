@@ -1,8 +1,8 @@
-from .addition import TwoDigitAddition, ThreeDigitAddition
+from .addition import ThreeDigitAddition, TwoDigitAddition
 from .division import OneDigitDivision, TwoDigitDivision
-from .miscellaneous import TwoDigitSquares, ThreeDigitSquares, CubeNumber
-from .multiplication import TwoByOneMultiplication, TwoByTwoMultipliation, ThreeByOneMultiplication
-from .subtraction import TwoDigitSubtraction, ThreeDigitSubtraction
+from .miscellaneous import CubeNumber, ThreeDigitSquares, TwoDigitSquares
+from .multiplication import ThreeByOneMultiplication, TwoByOneMultiplication, TwoByTwoMultipliation
+from .subtraction import ThreeDigitSubtraction, TwoDigitSubtraction
 
 techniques_registry = {
     "2-digit Addition": TwoDigitAddition,
@@ -16,5 +16,5 @@ techniques_registry = {
     "2-digit Division": TwoDigitDivision,
     "2-digit Squares": TwoDigitSquares,
     "3-digit Squares": ThreeDigitSquares,
-    "Cube Numbers": CubeNumber
+    "Cube Numbers": CubeNumber,
 }

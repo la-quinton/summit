@@ -1,8 +1,11 @@
 from datetime import datetime, timezone
-from sqlalchemy import JSON
-from sqlmodel import Column as sa_column, Field, Relationship, SQLModel
-from typing import List, Optional
+from typing import Optional
 from uuid import UUID, uuid4
+
+from sqlalchemy import JSON
+from sqlmodel import Column as sa_column
+from sqlmodel import Field, Relationship, SQLModel
+
 
 class UserModel(SQLModel, table=True):
     __tablename__ = "users"
@@ -12,7 +15,8 @@ class UserModel(SQLModel, table=True):
     hashed_password: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-    sessions: List["SessionModel"] = Relationship(back_populates="user")
+    sessions: list["SessionModel"] = Relationship(back_populates="user")
+
 
 class SessionModel(SQLModel, table=True):
     __tablename__ = "sessions"
@@ -27,6 +31,7 @@ class SessionModel(SQLModel, table=True):
     user: Optional["UserModel"] = Relationship(back_populates="sessions")
 
     problems: list["ProblemModel"] = Relationship(back_populates="session")
+
 
 class ProblemModel(SQLModel, table=True):
     __tablename__ = "problems"

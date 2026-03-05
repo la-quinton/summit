@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="min-h-screen flex items-center justify-center px-6"
-    style="background: var(--bg)"
-  >
+  <div class="min-h-screen flex items-center justify-center px-6" style="background: var(--bg)">
     <button
       @click="router.push({ name: 'Home' })"
       class="fixed top-6 left-6 flex items-center gap-2 text-sm font-medium transition-colors duration-150"
@@ -21,9 +18,7 @@
         >
           Summit
         </p>
-        <h1 class="text-3xl font-bold" style="color: var(--text)">
-          Create account
-        </h1>
+        <h1 class="text-3xl font-bold" style="color: var(--text)">Create account</h1>
         <p class="mt-2 text-sm" style="color: var(--text-muted)">
           Start training your mental maths
         </p>
@@ -107,32 +102,32 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
-import { useAuthStore } from "@/stores/authStore";
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
 
-const email = ref("");
-const password = ref("");
-const loading = ref(false);
-const error = ref(null);
+const email = ref('')
+const password = ref('')
+const loading = ref(false)
+const error = ref(null)
 
-const router = useRouter();
-const authStore = useAuthStore();
+const router = useRouter()
+const authStore = useAuthStore()
 
 async function handleRegister() {
-  error.value = null;
-  loading.value = true;
+  error.value = null
+  loading.value = true
   try {
-    await authStore.register(email.value, password.value);
-    router.push({ name: "Home" });
+    await authStore.register(email.value, password.value)
+    router.push({ name: 'Home' })
   } catch (err) {
-    error.value = err.response?.data?.detail || "Registration failed.";
+    error.value = err.response?.data?.detail || 'Registration failed.'
   } finally {
-    loading.value = false;
+    loading.value = false
   }
 }
 
 function goToLogin() {
-  router.push({ name: "Login" });
+  router.push({ name: 'Login' })
 }
 </script>

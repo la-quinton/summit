@@ -1,10 +1,10 @@
 import random
-
 from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
 
-from sqlmodel import Session as DbSession, select
+from sqlmodel import Session as DbSession
+from sqlmodel import select
 
 from app.db_models import ProblemModel, SessionModel
 from app.domain.session import Session
@@ -14,7 +14,9 @@ from app.models.responses.session import SessionResponse
 from app.techniques import techniques_registry
 
 
-def create_session(db: DbSession, duration: int, techniques: list[str], user_id: Optional[UUID]) -> SessionResponse:
+def create_session(
+    db: DbSession, duration: int, techniques: list[str], user_id: Optional[UUID]
+) -> SessionResponse:
     for technique in techniques:
         if technique not in techniques_registry:
             raise ValueError(f"Unknown technique: {technique}")
@@ -36,6 +38,7 @@ def create_session(db: DbSession, duration: int, techniques: list[str], user_id:
     db.refresh(db_session)
 
     return domain_session.to_response()
+
 
 def get_next_problem(db: DbSession, session_id: UUID) -> Problem:
     db_session = db.get(SessionModel, session_id)
@@ -68,6 +71,7 @@ def get_next_problem(db: DbSession, session_id: UUID) -> Problem:
         user_answer=None,
     )
 
+
 def get_session_by_id(db: DbSession, session_id: UUID) -> SessionResponse:
     db_session = db.get(SessionModel, session_id)
     if not db_session:
@@ -92,6 +96,7 @@ def get_session_by_id(db: DbSession, session_id: UUID) -> SessionResponse:
         score=db_session.score,
     )
 
+
 def submit_answer(db: DbSession, session_id: UUID, answer: int) -> AnswerSubmitResponse:
     db_session = db.get(SessionModel, session_id)
     if not db_session:
@@ -104,8 +109,8 @@ def submit_answer(db: DbSession, session_id: UUID, answer: int) -> AnswerSubmitR
     statement = (
         select(ProblemModel)
         .where(ProblemModel.session_id == session_id)
-        .where(ProblemModel.user_answer == None)
-        .order_by(ProblemModel.id)
+        .where(ProblemModel.user_answer == None) # noqa:E711
+        .order_by(ProblemModel.id)  # type: ignore[arg-type]
     )
     problem = db.exec(statement).first()
 

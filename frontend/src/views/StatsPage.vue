@@ -60,7 +60,10 @@
           <p class="text-xs tracking-wider uppercase mb-2" style="color: var(--text-muted)">
             Sessions
           </p>
-          <p class="text-xl sm:text-3xl font-bold" style="color: var(--text); font-family: 'DM Mono', monospace">
+          <p
+            class="text-xl sm:text-3xl font-bold"
+            style="color: var(--text); font-family: 'DM Mono', monospace"
+          >
             {{ stats.total_sessions }}
           </p>
         </div>
@@ -71,7 +74,10 @@
           <p class="text-xs tracking-wider uppercase mb-2" style="color: var(--text-muted)">
             Problems
           </p>
-          <p class="text-xl sm:text-3xl font-bold" style="color: var(--text); font-family: 'DM Mono', monospace">
+          <p
+            class="text-xl sm:text-3xl font-bold"
+            style="color: var(--text); font-family: 'DM Mono', monospace"
+          >
             {{ stats.total_problems }}
           </p>
         </div>
@@ -143,9 +149,8 @@
             :key="row.technique"
             class="px-4 sm:px-5 py-4"
             :style="{
-              borderBottom: index < stats.technique_breakdown.length - 1
-                ? '1px solid var(--border)'
-                : 'none'
+              borderBottom:
+                index < stats.technique_breakdown.length - 1 ? '1px solid var(--border)' : 'none',
             }"
           >
             <div class="flex items-center justify-between mb-2">
@@ -196,156 +201,160 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from "vue";
-import { useRouter } from "vue-router";
-import { useAuthStore } from "@/stores/authStore";
-import { getStats } from "@/services/sessionService";
-import AppLayout from "@/components/AppLayout.vue";
+import { ref, onMounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import { getStats } from '@/services/sessionService'
+import AppLayout from '@/components/AppLayout.vue'
 
-const router = useRouter();
-const authStore = useAuthStore();
+const router = useRouter()
+const authStore = useAuthStore()
 
-const loading = ref(true);
-const error = ref(null);
+const loading = ref(true)
+const error = ref(null)
 const stats = ref({
   total_sessions: 0,
   total_problems: 0,
   overall_accuracy: 0,
   history: [],
   technique_breakdown: [],
-});
+})
 
-const chartCanvas = ref(null);
+const chartCanvas = ref(null)
 
 function logout() {
-  authStore.logout();
-  router.push({ name: "Login" });
+  authStore.logout()
+  router.push({ name: 'Login' })
 }
 
 function accuracyColor(accuracy) {
-  if (accuracy >= 80) return "var(--accent)";
-  if (accuracy >= 50) return "#f59e0b";
-  return "var(--error)";
+  if (accuracy >= 80) return 'var(--accent)'
+  if (accuracy >= 50) return '#f59e0b'
+  return 'var(--error)'
 }
 
 async function renderChart(history) {
-  await nextTick();
-  if (!chartCanvas.value) return;
+  await nextTick()
+  if (!chartCanvas.value) return
 
   if (!window.Chart) {
     await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js";
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
+      script.onload = resolve
+      script.onerror = reject
+      document.head.appendChild(script)
+    })
   }
 
-  const labels = history.map(h => `#${h.session_number}`);
-  const scores = history.map(h => h.score);
-  const accuracies = history.map(h => h.accuracy);
+  const labels = history.map((h) => `#${h.session_number}`)
+  const scores = history.map((h) => h.score)
+  const accuracies = history.map((h) => h.accuracy)
 
   new window.Chart(chartCanvas.value, {
-    type: "line",
+    type: 'line',
     data: {
       labels,
       datasets: [
         {
-          label: "Score",
+          label: 'Score',
           data: scores,
-          borderColor: "#00e5c3",
-          backgroundColor: "rgba(0, 229, 195, 0.08)",
+          borderColor: '#00e5c3',
+          backgroundColor: 'rgba(0, 229, 195, 0.08)',
           borderWidth: 2,
-          pointBackgroundColor: "#00e5c3",
+          pointBackgroundColor: '#00e5c3',
           pointRadius: 3,
           pointHoverRadius: 5,
           tension: 0.3,
           fill: true,
-          yAxisID: "yScore",
+          yAxisID: 'yScore',
         },
         {
-          label: "Accuracy %",
+          label: 'Accuracy %',
           data: accuracies,
-          borderColor: "#f59e0b",
-          backgroundColor: "transparent",
+          borderColor: '#f59e0b',
+          backgroundColor: 'transparent',
           borderWidth: 1.5,
           borderDash: [4, 4],
           pointRadius: 0,
           pointHoverRadius: 4,
           tension: 0.3,
           fill: false,
-          yAxisID: "yAccuracy",
+          yAxisID: 'yAccuracy',
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      interaction: { mode: "index", intersect: false },
+      interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: {
           display: true,
           labels: {
-            color: "#666666",
+            color: '#666666',
             font: { family: "'DM Mono', monospace", size: 11 },
             boxWidth: 12,
             padding: 16,
           },
         },
         tooltip: {
-          backgroundColor: "#111111",
-          borderColor: "#2a2a2a",
+          backgroundColor: '#111111',
+          borderColor: '#2a2a2a',
           borderWidth: 1,
-          titleColor: "#f0f0f0",
-          bodyColor: "#666666",
+          titleColor: '#f0f0f0',
+          bodyColor: '#666666',
           titleFont: { family: "'DM Mono', monospace" },
           bodyFont: { family: "'DM Mono', monospace" },
           callbacks: {
             label: (ctx) => {
-              if (ctx.datasetIndex === 0) return ` Score: ${ctx.raw}`;
-              return ` Accuracy: ${ctx.raw}%`;
+              if (ctx.datasetIndex === 0) return ` Score: ${ctx.raw}`
+              return ` Accuracy: ${ctx.raw}%`
             },
           },
         },
       },
       scales: {
         x: {
-          grid: { color: "#1a1a1a" },
-          ticks: { color: "#666666", font: { family: "'DM Mono', monospace", size: 11 } },
+          grid: { color: '#1a1a1a' },
+          ticks: { color: '#666666', font: { family: "'DM Mono', monospace", size: 11 } },
         },
         yScore: {
-          position: "left",
-          grid: { color: "#1a1a1a" },
-          ticks: { color: "#666666", font: { family: "'DM Mono', monospace", size: 11 }, precision: 0 },
+          position: 'left',
+          grid: { color: '#1a1a1a' },
+          ticks: {
+            color: '#666666',
+            font: { family: "'DM Mono', monospace", size: 11 },
+            precision: 0,
+          },
         },
         yAccuracy: {
-          position: "right",
+          position: 'right',
           min: 0,
           max: 100,
           grid: { drawOnChartArea: false },
           ticks: {
-            color: "#666666",
+            color: '#666666',
             font: { family: "'DM Mono', monospace", size: 11 },
             callback: (v) => `${v}%`,
           },
         },
       },
     },
-  });
+  })
 }
 
 onMounted(async () => {
   try {
-    stats.value = await getStats();
+    stats.value = await getStats()
     if (stats.value.history.length > 1) {
-      await renderChart(stats.value.history);
+      await renderChart(stats.value.history)
     }
   } catch (err) {
-    error.value = "Failed to load stats.";
-    console.error(err);
+    error.value = 'Failed to load stats.'
+    console.error(err)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-});
+})
 </script>

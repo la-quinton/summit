@@ -1,0 +1,25 @@
+# Ruff configuration for Summit backend
+# https://docs.astral.sh/ruff/configuration/
+
+line-length = 100
+
+[lint]
+# E = pycodestyle errors
+# F = pyflakes (unused imports, undefined names)
+# I = isort (import ordering)
+# UP = pyupgrade (modernise Python syntax)
+select = ["E", "F", "I", "UP"]
+
+# Rules we explicitly ignore:
+# E501 — line too long (ruff format handles this, not lint)
+# F401 — unused imports in __init__.py re-exports are fine
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+# __init__.py files re-export names intentionally — don't flag unused imports
+"__init__.py" = ["F401"]
+
+[format]
+# Match the project's existing style
+quote-style = "double"
+indent-style = "space"

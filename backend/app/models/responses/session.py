@@ -1,9 +1,10 @@
 from datetime import datetime
-from pydantic import BaseModel
-from typing import List
 from uuid import UUID
 
+from pydantic import BaseModel
+
 from .problem import Problem
+
 
 class SessionResponse(BaseModel):
     id: UUID
@@ -11,5 +12,5 @@ class SessionResponse(BaseModel):
     end_time: datetime
     duration: int
     techniques: list[str]
-    problems: List[Problem]
+    problems: list[Problem]
     score: int

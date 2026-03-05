@@ -1,18 +1,17 @@
-from sqlmodel import Session as DbSession, select
 from uuid import UUID
 
+from sqlmodel import Session as DbSession
+from sqlmodel import select
+
 from app.db_models import ProblemModel, SessionModel
-from app.models.responses.stats import (
-    SessionHistoryPoint,
-    StatsResponse,
-    TechniqueBreakdown
-)
+from app.models.responses.stats import SessionHistoryPoint, StatsResponse, TechniqueBreakdown
+
 
 def get_stats(db: DbSession, user_id: UUID) -> StatsResponse:
     sessions = db.exec(
         select(SessionModel)
         .where(SessionModel.user_id == user_id)
-        .order_by(SessionModel.start_time)
+        .order_by(SessionModel.start_time)  # type: ignore[arg-type]
     ).all()
 
     if not sessions:
@@ -21,15 +20,15 @@ def get_stats(db: DbSession, user_id: UUID) -> StatsResponse:
             total_problems=0,
             overall_accuracy=0.0,
             history=[],
-            technique_breakdown=[]
+            technique_breakdown=[],
         )
-    
+
     session_ids = [s.id for s in sessions]
 
     problems = db.exec(
         select(ProblemModel)
-        .where(ProblemModel.session_id.in_(session_ids))
-        .where(ProblemModel.user_answer != None)
+        .where(ProblemModel.session_id.in_(session_ids))  # type: ignore[attr-defined]
+        .where(ProblemModel.user_answer != None)  # noqa: E711
     ).all()
 
     total_problems = len(problems)
@@ -46,12 +45,14 @@ def get_stats(db: DbSession, user_id: UUID) -> StatsResponse:
         answered = len(session_problems)
         correct = sum(1 for p in session_problems if p.user_answer == p.answer)
         accuracy = round((correct / answered * 100), 1) if answered else 0.0
-        history.append(SessionHistoryPoint(
-            session_number=i,
-            score=correct,
-            total=answered,
-            accuracy=accuracy,
-        ))
+        history.append(
+            SessionHistoryPoint(
+                session_number=i,
+                score=correct,
+                total=answered,
+                accuracy=accuracy,
+            )
+        )
 
     history = history[-20:]
 
@@ -63,14 +64,14 @@ def get_stats(db: DbSession, user_id: UUID) -> StatsResponse:
             continue
 
         timed_problems = [p for p in session_problems if p.submitted_at is not None]
-        timed_problems.sort(key=lambda p: p.submitted_at)
+        timed_problems.sort(key=lambda p: p.submitted_at)  # type: ignore[arg-type, return-value]
 
         response_times = []
-        for i, problem in enumerate(timed_problems):
-            if i == 0:
-                delta = (problem.submitted_at - session.start_time).total_seconds()
+        for idx, problem in enumerate(timed_problems):
+            if idx == 0:
+                delta = (problem.submitted_at - session.start_time).total_seconds()  # type: ignore[operator]
             else:
-                delta = (problem.submitted_at - timed_problems[i - 1].submitted_at).total_seconds()
+                delta = (problem.submitted_at - timed_problems[idx - 1].submitted_at).total_seconds()  # type: ignore[operator]
             if 0 < delta < 300:
                 response_times.append(delta)
 
@@ -109,13 +110,15 @@ def get_stats(db: DbSession, user_id: UUID) -> StatsResponse:
             if counts["time_count"] > 0
             else None
         )
-        breakdown.append(TechniqueBreakdown(
-            technique=technique,
-            correct=correct,
-            total=total,
-            accuracy=accuracy,
-            avg_seconds=avg_seconds,
-        ))
+        breakdown.append(
+            TechniqueBreakdown(
+                technique=technique,
+                correct=correct,
+                total=total,
+                accuracy=accuracy,
+                avg_seconds=avg_seconds,
+            )
+        )
 
     breakdown.sort(key=lambda x: (-(x.avg_seconds or 0), x.accuracy))
 
