@@ -81,7 +81,7 @@ describe('sessionStore', () => {
 
       const store = useSessionStore()
       await expect(
-        store.startSession({ techniques: ['2-digit Addition'], duration: 60 })
+        store.startSession({ techniques: ['2-digit Addition'], duration: 60 }),
       ).rejects.toThrow()
 
       expect(store.status).toBe('error')
