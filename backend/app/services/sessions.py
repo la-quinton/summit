@@ -31,7 +31,7 @@ def create_session(
         score=0,
         user_id=user_id,
     )
-    
+
     db.add(db_session)
     db.commit()
     db.refresh(db_session)
@@ -116,7 +116,7 @@ def submit_answer(db: DbSession, session_id: UUID, answer: int) -> AnswerSubmitR
     statement = (
         select(ProblemModel)
         .where(ProblemModel.session_id == session_id)
-        .where(ProblemModel.user_answer == None) # noqa:E711
+        .where(ProblemModel.user_answer == None)  # noqa:E711
         .order_by(ProblemModel.id)  # type: ignore[arg-type]
     )
     problem = db.exec(statement).first()

@@ -37,6 +37,7 @@ def client_fixture(engine):
     Provide a FastAPI test client wired to the test database.
     Overrides the get_db dependency so all requests use SQLite.
     """
+
     def get_test_db():
         with Session(engine) as session:
             yield session
@@ -50,13 +51,19 @@ def client_fixture(engine):
 @pytest.fixture(name="auth_headers")
 def auth_headers_fixture(client):
     """Register a user and return Authorization headers for authenticated requests."""
-    client.post("/api/v1/auth/register", json={
-        "email": "test@example.com",
-        "password": "testpassword123",
-    })
-    response = client.post("/api/v1/auth/login", json={
-        "email": "test@example.com",
-        "password": "testpassword123",
-    })
+    client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "test@example.com",
+            "password": "testpassword123",
+        },
+    )
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": "test@example.com",
+            "password": "testpassword123",
+        },
+    )
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}

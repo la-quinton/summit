@@ -71,7 +71,9 @@ def get_stats(db: DbSession, user_id: UUID) -> StatsResponse:
             if idx == 0:
                 delta = (problem.submitted_at - session.start_time).total_seconds()  # type: ignore[operator]
             else:
-                delta = (problem.submitted_at - timed_problems[idx - 1].submitted_at).total_seconds()  # type: ignore[operator]
+                delta = (
+                    problem.submitted_at - timed_problems[idx - 1].submitted_at
+                ).total_seconds()  # type: ignore[operator]
             if 0 < delta < 300:
                 response_times.append(delta)
 
