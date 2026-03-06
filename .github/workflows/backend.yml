@@ -1,0 +1,78 @@
+# This workflow runs every time a pull request is opened or updated,
+# and also on every push to main or develop.
+#
+# It installs the Python dependencies, then runs four checks in sequence:
+#   1. ruff lint   — catches style and import errors
+#   2. ruff format — ensures consistent formatting
+#   3. mypy        — static type checking
+#   4. pytest      — runs the full test suite
+#
+# If any step fails, the whole workflow fails and the PR cannot be merged.
+
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+jobs:
+  check:
+    name: Lint, Type Check & Test
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      # Step 1: Check out the code from GitHub onto the runner machine.
+      # Without this, the runner has no access to your files.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Python 3.12 on the runner.
+      # This matches the version specified in your mypy.ini and Dockerfile.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          # Cache pip downloads so subsequent runs don't re-download packages.
+          # The cache key includes the requirements file hash, so it
+          # automatically invalidates when you add or update a dependency.
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      # Step 3: Install all Python dependencies from requirements.txt.
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Step 4: Run ruff in check mode (no --fix flag).
+      # In CI we never auto-fix — we want the developer to fix locally
+      # and push the corrected code. Auto-fixing in CI would mean the
+      # runner modifies files that never make it back to your repository.
+      - name: Ruff lint
+        run: ruff check .
+
+      # Step 5: Check formatting without modifying files.
+      # --check makes ruff format exit with an error if any file would
+      # be changed, without actually changing it.
+      - name: Ruff format check
+        run: ruff format . --check
+
+      # Step 6: Run mypy type checking.
+      - name: Mypy type check
+        run: mypy app/
+
+      # Step 7: Run the full pytest suite.
+      # Tests use an in-memory SQLite database (configured in conftest.py)
+      # so no database container is needed here.
+      - name: Pytest
+        run: pytest -v

@@ -1,0 +1,77 @@
+# This workflow runs the frontend checks on every PR.
+#
+# It runs three checks:
+#   1. oxlint + eslint  — catches errors and enforces code style
+#   2. prettier         — ensures consistent formatting
+#   3. vitest           — runs the store unit tests
+#
+# Note: we do NOT run `npm run lint` here because that includes --fix,
+# which would modify files on the runner without committing them back.
+# Instead we run each tool in check-only mode.
+
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend.yml"
+
+jobs:
+  check:
+    name: Lint, Format Check & Test
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      # Step 1: Check out the repository code.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Node.js 20, matching the version in your Dockerfile
+      # and the engines field in package.json.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          # Cache npm dependencies using package-lock.json as the cache key.
+          # This means the cache is invalidated whenever you add or remove
+          # a package, ensuring fresh installs when dependencies change.
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      # Step 3: Install all npm dependencies.
+      # `npm ci` is used instead of `npm install` in CI environments.
+      # The difference: `npm ci` requires package-lock.json to exist,
+      # installs exactly the versions locked there, and fails if
+      # package.json and package-lock.json are out of sync. This gives
+      # you reproducible builds — the same versions every time.
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 4: Run oxlint without --fix to check for errors only.
+      - name: Oxlint check
+        run: npx oxlint .
+
+      # Step 5: Run eslint without --fix.
+      - name: ESLint check
+        run: npx eslint .
+
+      # Step 6: Check formatting without modifying files.
+      # --check makes prettier exit with an error if any file would
+      # be reformatted, without actually writing changes.
+      - name: Prettier format check
+        run: npx prettier --check src/
+
+      # Step 7: Run the vitest test suite.
+      - name: Vitest
+        run: npm test
