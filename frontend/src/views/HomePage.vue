@@ -40,6 +40,18 @@
       </h1>
       <p class="text-sm mb-10" style="color: var(--text-muted)">Pick a mode and start training.</p>
 
+      <section v-if="dailyChallenge" class="rounded-xl p-4 sm:p-5 mb-6" style="background: var(--surface); border: 1px solid var(--border)">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs tracking-widest uppercase mb-2" style="color: var(--accent)">Daily challenge · {{ dailyChallenge.date }}</p>
+            <h2 class="text-lg font-bold mb-1" style="color: var(--text)">{{ dailyChallenge.title }}</h2>
+            <p class="text-xs leading-relaxed max-w-xl" style="color: var(--text-muted)">{{ dailyChallenge.description }}</p>
+          </div>
+          <button @click="startDailyChallenge" :disabled="challengeLoading" class="px-4 py-2.5 rounded-lg text-xs font-semibold disabled:opacity-50" style="background: var(--accent); color: #07110f">{{ challengeLoading ? 'Preparing…' : 'Try today’s challenge →' }}</button>
+        </div>
+        <p v-if="challengeError" class="text-xs mt-3" style="color: var(--error)">{{ challengeError }}</p>
+      </section>
+
       <!-- Mode tabs -->
       <div class="flex gap-1 mb-6 p-1 rounded-lg" style="background: var(--surface)">
         <button
@@ -262,6 +274,7 @@ import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useAuthStore } from '@/stores/authStore'
 import { getTechniques } from '@/services/sessionService'
+import { getDailyChallenge } from '@/services/progressService'
 import { PRESETS } from '@/config/presets'
 import AppLayout from '@/components/AppLayout.vue'
 
@@ -295,6 +308,9 @@ const allTechniques = ref([])
 const selectedTechniques = ref([])
 const loading = ref(false)
 const error = ref(null)
+const dailyChallenge = ref(null)
+const challengeLoading = ref(false)
+const challengeError = ref('')
 
 function logout() {
   authStore.logout()
@@ -310,6 +326,7 @@ function selectNone() {
 }
 
 onMounted(async () => {
+  try { dailyChallenge.value = await getDailyChallenge() } catch { /* optional feature */ }
   if (authStore.isLoggedIn) {
     try {
       allTechniques.value = await getTechniques()
@@ -319,6 +336,19 @@ onMounted(async () => {
     }
   }
 })
+
+async function startDailyChallenge() {
+  if (!dailyChallenge.value || challengeLoading.value) return
+  challengeLoading.value = true
+  challengeError.value = ''
+  try {
+    const config = { techniques: [dailyChallenge.value.technique_id], duration: dailyChallenge.value.duration }
+    store.pendingConfig = config
+    const session = await store.startSession(config, true)
+    router.push({ name: 'Session', params: { id: session.id } })
+  } catch { challengeError.value = 'The daily challenge could not be started. Please try again.' }
+  finally { challengeLoading.value = false }
+}
 
 async function startSession() {
   error.value = null

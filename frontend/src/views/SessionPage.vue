@@ -53,7 +53,7 @@ input::-webkit-inner-spin-button {
       </div>
 
       <!-- Question + answer -->
-      <div v-if="store.currentProblem" class="text-center">
+      <div v-if="store.currentProblem && !store.lastFeedback" class="text-center">
         <p
           class="text-5xl sm:text-7xl font-bold mb-10 sm:mb-16 leading-none"
           style="color: var(--text); font-family: 'DM Mono', monospace; letter-spacing: -2px"
@@ -89,6 +89,16 @@ input::-webkit-inner-spin-button {
           </button>
         </form>
       </div>
+
+      <div v-else-if="store.lastFeedback" class="max-w-lg mx-auto rounded-xl p-5 sm:p-6" style="background: var(--surface); border: 1px solid var(--border)">
+        <p class="text-xs tracking-widest uppercase mb-2" :style="{ color: store.lastFeedback.correct ? 'var(--accent)' : 'var(--error)' }">{{ store.lastFeedback.correct ? 'Correct' : 'Not quite' }}</p>
+        <p class="text-3xl font-bold mb-3" style="font-family: 'DM Mono', monospace; color: var(--text)">{{ store.lastFeedback.correct_answer }}</p>
+        <p v-if="store.lastFeedback.explanation" class="text-sm leading-relaxed mb-4" style="color: var(--text-muted)">{{ store.lastFeedback.explanation }}</p>
+        <ol v-if="store.lastFeedback.solution_steps?.length" class="space-y-2 mb-5">
+          <li v-for="(step, index) in store.lastFeedback.solution_steps" :key="index" class="text-sm leading-relaxed" style="color: var(--text)">{{ index + 1 }}. {{ step }}</li>
+        </ol>
+        <button @click="continuePractice" class="w-full py-3 rounded-lg text-sm font-semibold" style="background: var(--accent); color: #07110f">Continue →</button>
+      </div>
     </div>
 
     <div v-else-if="store.status === 'complete'" class="text-center py-16">
@@ -122,13 +132,14 @@ input::-webkit-inner-spin-button {
 
 <script setup>
 import { computed, ref, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/sessionStore'
 
 import AppLayout from '../components/AppLayout.vue'
 
 const store = useSessionStore()
 const router = useRouter()
+const route = useRoute()
 
 const userAnswer = ref('')
 
@@ -151,11 +162,14 @@ watch(
 
 onMounted(async () => {
   if (store.status === 'idle') {
-    if (!store.pendingConfig) {
+    if (store.pendingConfig) {
+      await store.startSession(store.pendingConfig, true)
+    } else if (route.params.id) {
+      try { await store.resumeSession(route.params.id) }
+      catch { router.push({ name: 'Home' }) }
+    } else {
       router.push({ name: 'Home' })
-      return
     }
-    await store.startSession(store.pendingConfig, true)
   }
 })
 
@@ -163,6 +177,14 @@ async function handleSubmit() {
   if (userAnswer.value === '') return
   await store.submitAnswer(Number(userAnswer.value))
   userAnswer.value = ''
+}
+
+async function continuePractice() {
+  try {
+    await store.continueAfterFeedback()
+  } catch {
+    store.status = 'complete'
+  }
 }
 
 function goToResults() {

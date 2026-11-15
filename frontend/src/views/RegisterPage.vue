@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen flex items-center justify-center px-6" style="background: var(--bg)">
     <button
-      @click="router.push({ name: 'Home' })"
+      @click="router.push({ name: 'Onboarding' })"
       class="fixed top-6 left-6 flex items-center gap-2 text-sm font-medium transition-colors duration-150"
       style="color: var(--text-muted)"
       @mouseover="$event.target.style.color = 'var(--text)'"
@@ -35,6 +35,7 @@
           <input
             v-model="email"
             type="email"
+            required
             placeholder="you@example.com"
             autocomplete="email"
             class="w-full px-4 py-3 rounded-lg text-sm outline-none transition-all duration-200"
@@ -58,7 +59,10 @@
           <input
             v-model="password"
             type="password"
-            placeholder="••••••••"
+            required
+            minlength="8"
+            maxlength="72"
+            placeholder="At least 8 characters"
             autocomplete="new-password"
             class="w-full px-4 py-3 rounded-lg text-sm outline-none transition-all duration-200"
             style="
@@ -116,10 +120,18 @@ const authStore = useAuthStore()
 
 async function handleRegister() {
   error.value = null
+  if (password.value.length < 8) {
+    error.value = 'Your password must contain at least 8 characters.'
+    return
+  }
+  if (new TextEncoder().encode(password.value).length > 72) {
+    error.value = 'Your password must be no more than 72 UTF-8 bytes.'
+    return
+  }
   loading.value = true
   try {
     await authStore.register(email.value, password.value)
-    router.push({ name: 'Home' })
+    router.push({ name: 'Onboarding' })
   } catch (err) {
     error.value = err.response?.data?.detail || 'Registration failed.'
   } finally {

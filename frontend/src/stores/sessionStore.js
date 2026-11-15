@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { createSession, getNextProblem, submitAnswer } from '../services/sessionService'
+import { createSession, getNextProblem, getSession, submitAnswer } from '../services/sessionService'
 
 let timerInterval = null
 
@@ -26,6 +26,7 @@ export const useSessionStore = defineStore('session', {
     status: 'idle',
     timeLeft: 0,
     pendingConfig: null,
+    lastFeedback: null,
   }),
 
   actions: {
@@ -58,6 +59,28 @@ export const useSessionStore = defineStore('session', {
       }
     },
 
+    async resumeSession(sessionId) {
+      this.status = 'loading'
+      try {
+        const session = await getSession(sessionId)
+        this.session = session
+        this.score = session.score || 0
+        const endTime = new Date(session.end_time).getTime()
+        this.timeLeft = Math.max(Math.floor((endTime - Date.now()) / 1000), 0)
+        if (this.timeLeft <= 0) {
+          this.status = 'complete'
+          return session
+        }
+        this.status = 'active'
+        startTimer(this, endTime)
+        this.currentProblem = await getNextProblem(session.id)
+        return session
+      } catch (err) {
+        this.status = 'error'
+        throw err
+      }
+    },
+
     async fetchNextProblem() {
       if (!this.session) return
       const problem = await getNextProblem(this.session.id)
@@ -70,12 +93,7 @@ export const useSessionStore = defineStore('session', {
       try {
         const result = await submitAnswer(this.session.id, answer)
         this.score = result.current_score
-
-        if (result.session_complete) {
-          this.status = 'complete'
-        } else {
-          await this.fetchNextProblem()
-        }
+        this.lastFeedback = result
       } catch (err) {
         if (err.response?.status === 400) {
           this.status = 'complete'
@@ -85,6 +103,12 @@ export const useSessionStore = defineStore('session', {
       }
     },
 
+    async continueAfterFeedback() {
+      if (this.status !== 'active' || !this.session) return
+      this.lastFeedback = null
+      await this.fetchNextProblem()
+    },
+
     reset() {
       if (timerInterval) {
         clearInterval(timerInterval)
@@ -92,6 +116,7 @@ export const useSessionStore = defineStore('session', {
       }
       this.session = null
       this.currentProblem = null
+      this.lastFeedback = null
       this.score = 0
       this.status = 'idle'
       this.timeLeft = 0

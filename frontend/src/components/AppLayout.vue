@@ -12,6 +12,25 @@
 
         <div class="flex items-center gap-5">
           <router-link
+            :to="{ name: 'Learn' }"
+            class="text-xs tracking-wider uppercase transition-colors duration-150"
+            style="font-family: 'DM Mono', monospace; text-decoration: none"
+            :style="{
+              color: $route.name === 'Learn' ? 'var(--accent)' : 'var(--text-muted)',
+            }"
+          >
+            Learn
+          </router-link>
+          <router-link
+            v-if="authStore.isLoggedIn"
+            :to="{ name: 'Progress' }"
+            class="text-xs tracking-wider uppercase transition-colors duration-150"
+            style="font-family: 'DM Mono', monospace; text-decoration: none"
+            :style="{ color: $route.name === 'Progress' ? 'var(--accent)' : 'var(--text-muted)' }"
+          >
+            Progress
+          </router-link>
+          <router-link
             v-if="authStore.isLoggedIn"
             :to="{ name: 'Stats' }"
             class="text-xs tracking-wider uppercase transition-colors duration-150"

@@ -63,7 +63,14 @@ class Session:
 
     def to_response(self) -> SessionResponse:
         problems_response = [
-            Problem(question=p["question"], answer=p["answer"], user_answer=p.get("user_answer"))
+            Problem(
+                question=p["question"],
+                answer=p["answer"] if p.get("user_answer") is not None else None,
+                user_answer=p.get("user_answer"),
+                technique_id=p.get("technique_id"),
+                explanation=p.get("explanation") if p.get("user_answer") is not None else None,
+                solution_steps=p.get("solution_steps", []) if p.get("user_answer") is not None else [],
+            )
             for p in self.problems
         ]
 

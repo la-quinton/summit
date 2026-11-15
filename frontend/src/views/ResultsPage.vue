@@ -77,10 +77,10 @@
           :style="{
             background: 'var(--surface)',
             borderLeft:
-              problem.user_answer === problem.answer
-                ? '2px solid var(--accent)'
-                : problem.user_answer === null
-                  ? '2px solid var(--border)'
+              problem.user_answer === null
+                ? '2px solid var(--border)'
+                : problem.user_answer === problem.answer
+                  ? '2px solid var(--accent)'
                   : '2px solid var(--error)',
           }"
         >

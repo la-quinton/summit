@@ -25,6 +25,8 @@ def assert_valid_problem(problem: dict) -> None:
     assert isinstance(problem["question"], str)
     assert len(problem["question"]) > 0
     assert isinstance(problem["answer"], int)
+    assert problem.get("explanation")
+    assert problem.get("solution_steps")
 
 
 class TestAddition:
@@ -146,3 +148,46 @@ class TestTechniquesRegistry:
         for name, cls in techniques_registry.items():
             problem = cls().generate_problem()
             assert_valid_problem(problem), f"Technique '{name}' generated invalid problem"
+
+class TestMentalStrategyGenerators:
+    def test_all_curriculum_generators_produce_valid_explanations(self):
+        from app.techniques.mental_strategies import MENTAL_STRATEGY_REGISTRY
+
+        for technique_id, generator_class in MENTAL_STRATEGY_REGISTRY.items():
+            for _ in range(25):
+                problem = generator_class().generate_problem()
+                assert isinstance(problem["question"], str) and problem["question"]
+                assert isinstance(problem["answer"], int)
+                assert problem["explanation"]
+                assert problem["solution_steps"]
+                assert problem["technique_id"] == technique_id
+
+    def test_curriculum_generators_match_their_arithmetic(self):
+        from app.techniques.mental_strategies import MENTAL_STRATEGY_REGISTRY
+
+        for technique_id, generator_class in MENTAL_STRATEGY_REGISTRY.items():
+            for _ in range(100):
+                problem = generator_class().generate_problem()
+                question = problem["question"]
+                if technique_id in {"addition.make_next_ten", "addition.left_to_right"}:
+                    a, b = map(int, question.split(" + "))
+                    assert a + b == problem["answer"]
+                elif technique_id == "subtraction.compensation":
+                    a, b = map(int, question.split(" - "))
+                    assert a - b == problem["answer"]
+                elif technique_id in {
+                    "multiplication.distributive", "multiplication.by_eleven",
+                    "multiplication.near_base", "multiplication.double_half",
+                    "multiplication.multiply_by_five",
+                }:
+                    a, b = map(int, question.split(" × "))
+                    assert a * b == problem["answer"]
+                elif technique_id in {"squares.ending_five", "squares.near_fifty"}:
+                    n = int(question.replace("²", ""))
+                    assert n * n == problem["answer"]
+                elif technique_id == "division.factorisation":
+                    a, b = map(int, question.split(" ÷ "))
+                    assert a // b == problem["answer"] and a % b == 0
+                elif technique_id == "magic.digital_sum":
+                    n = int(question.removeprefix("Digit sum of "))
+                    assert sum(map(int, str(n))) == problem["answer"]

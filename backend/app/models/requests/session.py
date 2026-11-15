@@ -1,19 +1,22 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.techniques import techniques_registry
+from app.techniques.mental_strategies import MENTAL_STRATEGY_REGISTRY
 
 
 class SessionCreateRequest(BaseModel):
-    duration: int
-    techniques: list[str]
+    model_config = ConfigDict(extra="forbid")
+
+    duration: int = Field(ge=10, le=300)
+    techniques: list[str] = Field(min_length=1, max_length=25)
 
     @field_validator("techniques")
     @classmethod
-    def techniques_must_exist(cls, v: list[str]) -> list[str]:
-        if not v:
-            raise ValueError("At least one technique must be selected")
-        for technique in v:
-            if technique not in techniques_registry:
-                valid = ", ".join(techniques_registry.keys())
-                raise ValueError(f"Unknown technique '{technique}'. Valid options: {valid}")
-        return v
+    def techniques_must_exist(cls, values: list[str]) -> list[str]:
+        valid = set(techniques_registry) | set(MENTAL_STRATEGY_REGISTRY)
+        unknown = [value for value in values if value not in valid]
+        if unknown:
+            raise ValueError(f"Unknown technique(s): {', '.join(unknown)}")
+        if len(values) != len(set(values)):
+            raise ValueError("Techniques must not contain duplicates")
+        return values

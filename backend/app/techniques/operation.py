@@ -21,18 +21,33 @@ class OperationTechnique(BaseTechnique):
     def generate_problem(self) -> dict:
         a = random.randint(self.a_min, self.a_max)
         b = random.randint(self.b_min, self.b_max)
-        match self.operator:
-            case "+":
-                answer = a + b
-            case "-":
-                a, b = max(a, b), min(a, b)
-                answer = a - b
-            case "x":
-                answer = a * b
-            case "/":
-                dividend = a * b
-                answer = a
-                return {"question": f"{dividend} / {b}", "answer": answer}
-            case _:
-                raise ValueError(f"Unknown operator: {self.operator}")
-        return {"question": f"{a} {self.operator} {b}", "answer": answer}
+        if self.operator == "+":
+            answer = a + b
+            question = f"{a} + {b}"
+            explanation = "Combine the two addends while keeping their place values aligned."
+            steps = [f"Add {a} and {b}: {answer}."]
+        elif self.operator == "-":
+            a, b = max(a, b), min(a, b)
+            answer = a - b
+            question = f"{a} - {b}"
+            explanation = "Subtract the smaller value from the larger value."
+            steps = [f"Subtract {b} from {a}: {answer}."]
+        elif self.operator == "x":
+            answer = a * b
+            question = f"{a} x {b}"
+            explanation = "Use a known multiplication fact or split one factor into easier parts."
+            steps = [f"Multiply {a} by {b}: {answer}."]
+        elif self.operator == "/":
+            dividend = a * b
+            answer = a
+            question = f"{dividend} / {b}"
+            explanation = "Use the inverse relationship between multiplication and division."
+            steps = [f"Check the related multiplication: {b} x {answer} = {dividend}.", f"Therefore {dividend} / {b} = {answer}."]
+        else:
+            raise ValueError(f"Unknown operator: {self.operator}")
+        return {
+            "question": question,
+            "answer": answer,
+            "explanation": explanation,
+            "solution_steps": steps,
+        }

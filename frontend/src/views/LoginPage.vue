@@ -103,6 +103,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { getProfile } from '@/services/progressService'
 
 const email = ref('')
 const password = ref('')
@@ -117,7 +118,12 @@ async function handleLogin() {
   loading.value = true
   try {
     await authStore.login(email.value, password.value)
-    router.push({ name: 'Home' })
+    try {
+      const profile = await getProfile()
+      router.push({ name: profile.onboarding_completed ? 'Home' : 'Onboarding' })
+    } catch {
+      router.push({ name: 'Home' })
+    }
   } catch (err) {
     error.value = err.response?.data?.detail || 'Login failed.'
   } finally {

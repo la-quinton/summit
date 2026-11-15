@@ -7,15 +7,26 @@ services:
       dockerfile: Dockerfile.dev
     container_name: backend
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
-      - CORS_ORIGINS=http://localhost:5173
-      - DATABASE_URL=postgresql://maths:maths@db:5432/maths_db
-      - SECRET_KEY=local-dev-secret-key-change-in-production
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-maths}:${POSTGRES_PASSWORD:-maths}@db:5432/${POSTGRES_DB:-maths_db}}
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-change-me}
+      APP_NAME: ${APP_NAME:-SUMMIT API}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      SQL_ECHO: ${SQL_ECHO:-false}
+    command: ["sh", "/backend/entrypoint.dev.sh"]
     ports:
       - "8000:8000"
     restart: unless-stopped
-
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     volumes:
       - ./backend:/backend
 
@@ -32,20 +43,26 @@ services:
     environment:
       - VITE_API_URL=http://localhost:8000
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   db:
     image: postgres:16-alpine
     container_name: db
     environment:
-      - POSTGRES_USER=maths
-      - POSTGRES_PASSWORD=maths
-      - POSTGRES_DB=maths_db
+      - POSTGRES_USER=${POSTGRES_USER:-maths}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-maths}
+      - POSTGRES_DB=${POSTGRES_DB:-maths_db}
     ports:
       - "5434:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data 
+      - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   postgres_data:

@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlmodel import Session as DbSession
 
-from app.auth import get_current_user
-from app.database import get_db
+from app.core.database import get_db
+from app.core.security import get_current_user
 from app.db_models import UserModel
 from app.models.responses import StatsResponse
 from app.services.stats import get_stats
@@ -15,7 +15,4 @@ def read_stats(
     db: DbSession = Depends(get_db),
     current_user: UserModel = Depends(get_current_user),
 ) -> StatsResponse:
-    try:
-        return get_stats(db, current_user.id)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    return get_stats(db, current_user.id)

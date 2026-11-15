@@ -5,10 +5,11 @@ import { useSessionStore } from '../stores/sessionStore'
 vi.mock('../services/sessionService', () => ({
   createSession: vi.fn(),
   getNextProblem: vi.fn(),
+  getSession: vi.fn(),
   submitAnswer: vi.fn(),
 }))
 
-import { createSession, getNextProblem, submitAnswer } from '../services/sessionService'
+import { createSession, getNextProblem, getSession, submitAnswer } from '../services/sessionService'
 
 const mockSession = {
   id: 'session-123',
@@ -42,6 +43,7 @@ describe('sessionStore', () => {
       expect(store.status).toBe('idle')
       expect(store.session).toBeNull()
       expect(store.score).toBe(0)
+      expect(store.lastFeedback).toBeNull()
     })
   })
 
@@ -101,6 +103,30 @@ describe('sessionStore', () => {
       expect(store.score).toBe(1)
     })
 
+    it('keeps the explanation visible until the user continues', async () => {
+      createSession.mockResolvedValue(mockSession)
+      getNextProblem.mockResolvedValue(mockProblem)
+      submitAnswer.mockResolvedValue({
+        correct: false,
+        current_score: 0,
+        correct_answer: 68,
+        explanation: 'Split the tens and units.',
+        solution_steps: ['20 + 40 = 60', '3 + 5 = 8', '60 + 8 = 68'],
+      })
+
+      const store = useSessionStore()
+      await store.startSession({ techniques: ['2-digit Addition'], duration: 60 })
+      await store.submitAnswer(67)
+
+      expect(store.lastFeedback.correct).toBe(false)
+      expect(store.lastFeedback.correct_answer).toBe(68)
+      expect(getNextProblem).toHaveBeenCalledTimes(1)
+
+      await store.continueAfterFeedback()
+      expect(store.lastFeedback).toBeNull()
+      expect(getNextProblem).toHaveBeenCalledTimes(2)
+    })
+
     it('score does not increase on wrong answer', async () => {
       createSession.mockResolvedValue(mockSession)
       getNextProblem.mockResolvedValue(mockProblem)
@@ -123,6 +149,18 @@ describe('sessionStore', () => {
       await store.submitAnswer(68)
 
       expect(store.status).toBe('complete')
+    })
+  })
+
+  describe('resumeSession', () => {
+    it('restores an existing session after a page reload', async () => {
+      getSession.mockResolvedValue(mockSession)
+      getNextProblem.mockResolvedValue(mockProblem)
+      const store = useSessionStore()
+      await store.resumeSession(mockSession.id)
+      expect(store.status).toBe('active')
+      expect(store.session).toEqual(mockSession)
+      expect(store.currentProblem).toEqual(mockProblem)
     })
   })
 

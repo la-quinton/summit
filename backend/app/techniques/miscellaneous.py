@@ -10,7 +10,12 @@ class TwoDigitSquares(BaseTechnique):
 
     def generate_problem(self) -> dict:
         n = random.randint(self.min_value, self.max_value)
-        return {"question": f"{n}²", "answer": n * n}
+        return {
+            "question": f"{n}²",
+            "answer": n * n,
+            "explanation": "A square is the number multiplied by itself.",
+            "solution_steps": [f"{n} × {n} = {n*n}."],
+        }
 
 
 class ThreeDigitSquares(BaseTechnique):
@@ -20,7 +25,12 @@ class ThreeDigitSquares(BaseTechnique):
 
     def generate_problem(self) -> dict:
         n = random.randint(self.min_value, self.max_value)
-        return {"question": f"{n}²", "answer": n * n}
+        return {
+            "question": f"{n}²",
+            "answer": n * n,
+            "explanation": "A square is the number multiplied by itself.",
+            "solution_steps": [f"{n} × {n} = {n*n}."],
+        }
 
 
 class CubeNumber(BaseTechnique):
@@ -30,4 +40,9 @@ class CubeNumber(BaseTechnique):
 
     def generate_problem(self) -> dict:
         n = random.randint(self.min_value, self.max_value)
-        return {"question": f"{n}³", "answer": n * n * n}
+        return {
+            "question": f"{n}³",
+            "answer": n * n * n,
+            "explanation": "A cube is the number multiplied by itself three times.",
+            "solution_steps": [f"{n} × {n} = {n*n}.", f"{n*n} × {n} = {n*n*n}."],
+        }
